@@ -1,6 +1,6 @@
 # dcbexter.github.io
 
-Übersicht aller Programme von DcBexter, täglich automatisch aus den öffentlichen Repos erzeugt: <https://dcbexter.github.io>
+Übersicht aller Programme von DcBexter, stündlich automatisch aus den öffentlichen Repos erzeugt: <https://dcbexter.github.io>
 
 ## Checkliste für neue Projekte
 
@@ -14,6 +14,7 @@ Damit ein Projekt auf der Seite erscheint:
 Damit es gut aussieht:
 
 - [ ] **Beschreibung** im Feld „About“: ein Satz, was das Programm tut, ohne Punkt am Ende.
+- [ ] **Übersetzung** dieses Satzes, unsichtbar ganz oben in der `README.md`: `<!-- en: Sorts photos by date -->`, bei englischer Beschreibung `<!-- de: Sortiert Fotos nach Datum -->`.
 - [ ] **`README.md`** im Hauptordner, aufgebaut wie in der Vorlage ([deutsch](https://github.com/DcBexter/vorlage/blob/main/README.md), [englisch](https://github.com/DcBexter/vorlage/blob/main/README.en.md)).
 - [ ] **Banner**, 1200 × 400 Pixel, mit „logo“ im Dateinamen, zum Beispiel `packaging/logo.png`. Ohne Banner erscheint der Name als Schriftzug.
 - [ ] **Bildschirmfoto**, zum Beispiel `packaging/bildschirm.png`. Es zählt das erste Bild der README, das im Repo liegt und kein Banner ist.
@@ -33,7 +34,7 @@ Der Text in `alt` beim Banner ist der Name, der auf der Seite steht.
 
 Oben in [build.mjs](build.mjs):
 
-- `TEXT`: Beschreibung in der zweiten Sprache. Ohne Eintrag steht auf beiden Seiten die Beschreibung von GitHub.
+- `TEXT`: Übersetzung für Repos, in deren README sie nicht steht. Fehlt beides, erscheint auf beiden Seiten die Beschreibung von GitHub, und der Lauf zeigt eine Warnung.
 - `HIDE`: Projekt nicht anzeigen.
 - `EXTRA`: Fork trotzdem anzeigen.
 
@@ -43,13 +44,13 @@ Der Text auf der [Profilseite](https://github.com/DcBexter) entsteht hier mit (`
 
 ## Seite aktualisieren
 
-Die Seite wird jeden Morgen und nach jedem Push neu gebaut. Sofort geht es unter **Actions → Seite erzeugen → Run workflow** oder mit:
+Die Seite wird jede Stunde und nach jedem Push neu gebaut. Sofort geht es unter **Actions → Seite erzeugen → Run workflow** oder mit:
 
 ```powershell
 gh workflow run pages.yml -R DcBexter/DcBexter.github.io
 ```
 
-GitHub pausiert den täglichen Lauf, wenn hier 60 Tage lang nichts passiert. Unter **Actions** lässt er sich wieder einschalten.
+GitHub pausiert den stündlichen Lauf, wenn hier 60 Tage lang nichts passiert. Unter **Actions** lässt er sich wieder einschalten.
 
 Lokal ansehen:
 

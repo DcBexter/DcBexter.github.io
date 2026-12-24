@@ -9,7 +9,7 @@ const USER = 'DcBexter';
 const EXTRA = ['conv2x265-ps'];
 // Repos, die trotz Release nicht auf die Seite sollen:
 const HIDE = ['egui-look'];
-// Übersetzungen. Fehlt ein Repo oder eine Sprache, gilt die Beschreibung auf GitHub.
+// Übersetzungen für Repos ohne <!-- en: … --> oder <!-- de: … --> in der README. Fehlt beides, gilt die Beschreibung auf GitHub.
 const TEXT = {
   'platzwart': { en: 'Shows which files and folders take up the most space' },
   'pixel-panel': { en: 'Fast image viewer for Windows and Linux' },
@@ -64,7 +64,7 @@ export function downloads(assets) {
   return { windows, linux, other: windows || linux.length ? undefined : files[0] };
 }
 
-/** Liest Name, Banner und Bildschirmfoto aus der README. */
+/** Liest Name, Übersetzung, Banner und Bildschirmfoto aus der README. */
 export function fromReadme(repo, md = '') {
   const base = `https://raw.githubusercontent.com/${USER}/${repo}/HEAD/`;
   const h1 = md.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? md.match(/^# (.+)$/m)?.[1] ?? '';
@@ -75,8 +75,9 @@ export function fromReadme(repo, md = '') {
       alt: m[0].match(/alt="([^"]*)"/)?.[1] ?? m[0].match(/^!\[([^\]]*)/)?.[1] ?? '',
     }))
     .filter(i => i.src.startsWith(`https://raw.githubusercontent.com/${USER}/`)); // keine Badges, nichts Fremdes
+  const texts = Object.fromEntries([...md.matchAll(/<!--\s*(de|en):\s*(.+?)\s*-->/g)].map(m => [m[1], m[2]]));
   const isLogo = i => /logo[^/]*$/i.test(i.src);
-  return { name, logo: images.find(isLogo), shot: images.find(i => !isLogo(i)) };
+  return { name, texts, logo: images.find(isLogo), shot: images.find(i => !isLogo(i)) };
 }
 
 async function get(url, options) {
@@ -117,7 +118,7 @@ function card(t, lang) {
   return `<article>
   <a class="pic" href="${esc(t.url)}" tabindex="-1" aria-hidden="true">${t.logo ? `<img class="banner" src="${L.root}${esc(t.logo.path)}" alt="" width="1200" height="400">` : `<span class="banner">${name}</span>`}</a>
   <h3>${name}</h3>
-  <p>${esc(TEXT[t.repo]?.[lang] ?? t.text)}</p>
+  <p>${esc(t.texts[lang] ?? t.text)}</p>
   <p class="meta">${L.version(esc(t.version), date(t.date, L))}${t.parent ? `<br>${L.fork} ${link(t.parent.url, esc(t.parent.nameWithOwner))}` : ''}</p>
   <div class="get">
     ${windows ? link(windows.downloadUrl, `${L.windows}<span class="sr">: ${name}</span>`, 'button') : ''}
@@ -198,7 +199,7 @@ export function profile(apps, rest) {
   const badge = (label, color, href, logo = '') =>
     `<a href="${href}"><img src="https://img.shields.io/badge/${encodeURIComponent(label).replaceAll('-', '--')}-${color}?style=for-the-badge${logo}" alt="${esc(label)}"></a>`;
   const gallery = (tools, width) => `<p align="center">\n${[...tools].sort((x, y) => !x.logo - !y.logo).map(t => `<a href="${esc(t.url)}">${t.logo
-    ? `<img src="${site}/${esc(t.logo.path)}" alt="${esc(t.name)}" title="${esc(TEXT[t.repo]?.de ?? t.text)}" width="${width}">`
+    ? `<img src="${site}/${esc(t.logo.path)}" alt="${esc(t.name)}" title="${esc(t.texts.de ?? t.text)}" width="${width}">`
     : esc(t.name)}</a>`).join('\n')}\n</p>`;
   return `<!-- Wird täglich überschrieben. Änderungen gehören in build.mjs in ${USER}/${USER}.github.io -->
 <h1 align="center">Programme von ${USER}</h1>
@@ -241,9 +242,11 @@ async function main() {
   await mkdir('dist/en');
   await copyFile('kopf.webp', 'dist/img/kopf.webp');
   const tools = await Promise.all(repos.map(async r => {
-    const { name, logo, shot } = fromReadme(r.name, await readme(r.name, token));
+    const { name, texts: own, logo, shot } = fromReadme(r.name, await readme(r.name, token));
+    const texts = { ...TEXT[r.name], ...own };
+    if (!texts.de && !texts.en) console.log(`::warning::${r.name}: Übersetzung fehlt, siehe Checkliste in der README`);
     return {
-      name, url: r.url, parent: r.parent, repo: r.name, text: r.description,
+      name, url: r.url, parent: r.parent, text: r.description, texts,
       version: r.latestRelease.tagName.replace(/^v/, ''), date: r.latestRelease.publishedAt,
       files: downloads(r.latestRelease.releaseAssets.nodes),
       logo: await save(logo, `${r.name}-logo`), shot: await save(shot, `${r.name}-bild`),

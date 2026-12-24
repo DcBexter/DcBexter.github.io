@@ -2,7 +2,7 @@ name: Seite erzeugen
 
 on:
   schedule:
-    - cron: '17 4 * * *' # täglich; GitHub pausiert das nach 60 Tagen ohne Aktivität im Repo
+    - cron: '17 * * * *' # stündlich, damit neue Releases bald erscheinen; GitHub pausiert das nach 60 Tagen ohne Aktivität im Repo
   push:
     branches: [main]
   workflow_dispatch:

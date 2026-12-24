@@ -33,10 +33,15 @@ test('README: Name, Banner und Bild, aber keine Badges', () => {
   assert.equal(fromReadme('t').name, 't');
 });
 
+test('README: Übersetzung aus dem Kommentar', () => {
+  assert.deepEqual(fromReadme('t', '<!-- en: Sorts photos -->\n# T\n<!-- anderes: x -->').texts, { en: 'Sorts photos' });
+  assert.deepEqual(fromReadme('t').texts, {});
+});
+
 test('HTML wird maskiert', () => assert.equal(esc('<a "b">'), '&#60;a &#34;b&#34;&#62;'));
 
 test('Profil: Banner mit Link, ohne Banner der Name', () => {
-  const p = profile([{ name: 'A & B', repo: 'a', url: 'https://x/a', text: 't', logo: { path: 'img/a.png' } }], [{ name: 'C', repo: 'c', url: 'https://x/c', text: 't' }]);
+  const p = profile([{ name: 'A & B', url: 'https://x/a', text: 't', texts: {}, logo: { path: 'img/a.png' } }], [{ name: 'C', url: 'https://x/c', text: 't', texts: {} }]);
   assert.match(p, /<a href="https:\/\/x\/a"><img src="https:\/\/dcbexter\.github\.io\/img\/a\.png" alt="A &#38; B"/);
   assert.match(p, /<a href="https:\/\/x\/c">C<\/a>/);
 });
