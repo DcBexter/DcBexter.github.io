@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { downloads, esc, fromReadme, wanted } from './build.mjs';
+import { downloads, esc, fromReadme, profile, wanted } from './build.mjs';
 
 const files = (...names) => downloads(names.map(name => ({ name })));
 
@@ -33,3 +33,9 @@ test('README: Name, Banner und Bild, aber keine Badges', () => {
 });
 
 test('HTML wird maskiert', () => assert.equal(esc('<a "b">'), '&#60;a &#34;b&#34;&#62;'));
+
+test('Profil: Banner mit Link, ohne Banner der Name', () => {
+  const p = profile([{ name: 'A & B', repo: 'a', url: 'https://x/a', text: 't', logo: { path: 'img/a.png' } }], [{ name: 'C', repo: 'c', url: 'https://x/c', text: 't' }]);
+  assert.match(p, /<a href="https:\/\/x\/a"><img src="https:\/\/dcbexter\.github\.io\/img\/a\.png" alt="A &#38; B"/);
+  assert.match(p, /<a href="https:\/\/x\/c">C<\/a>/);
+});

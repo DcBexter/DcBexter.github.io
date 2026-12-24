@@ -47,8 +47,7 @@ Everything is free, and the source code is on GitHub. If something doesn’t wor
 
 const QUERY = `query($login:String!){user(login:$login){repositories(first:100,privacy:PUBLIC,ownerAffiliations:OWNER){
   pageInfo{hasNextPage} nodes{name description url isFork isArchived parent{nameWithOwner url}
-  latestRelease{tagName publishedAt url releaseAssets(first:100){nodes{name downloadUrl}}}
-  readme:object(expression:"HEAD:README.md"){... on Blob{text}}}}}}`;
+  latestRelease{tagName publishedAt url releaseAssets(first:100){nodes{name downloadUrl}}}}}}}`;
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -84,6 +83,17 @@ async function get(url, options) {
   const res = await fetch(url, { ...options, signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res;
+}
+
+/** GitHub findet die README auch als README.MD oder in einem Unterordner. */
+async function readme(repo, token) {
+  const res = await fetch(`https://api.github.com/repos/${USER}/${repo}/readme`, {
+    headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github.raw', 'user-agent': 'portfolio-build' },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (res.status === 404) return '';
+  if (!res.ok) throw new Error(`${res.status} README von ${repo}`);
+  return res.text();
 }
 
 async function save(image, file) {
@@ -179,6 +189,34 @@ ${section(L.rest, rest, 'rest', lang)}
 </html>
 `;
 
+/** Text der Profilseite auf GitHub, das Repo DcBexter/DcBexter holt ihn täglich ab. GitHub erlaubt dort kein CSS. */
+export function profile(apps, rest) {
+  const site = `https://${USER.toLowerCase()}.github.io`;
+  const badge = (label, color, href, logo = '') =>
+    `<a href="${href}"><img src="https://img.shields.io/badge/${encodeURIComponent(label).replaceAll('-', '--')}-${color}?style=for-the-badge${logo}" alt="${esc(label)}"></a>`;
+  const gallery = (tools, width) => `<p align="center">\n${[...tools].sort((x, y) => !x.logo - !y.logo).map(t => `<a href="${esc(t.url)}">${t.logo
+    ? `<img src="${site}/${esc(t.logo.path)}" alt="${esc(t.name)}" title="${esc(TEXT[t.repo]?.de ?? t.text)}" width="${width}">`
+    : esc(t.name)}</a>`).join('\n')}\n</p>`;
+  return `<!-- Wird täglich überschrieben. Änderungen gehören in build.mjs in ${USER}/${USER}.github.io -->
+<h1 align="center">Programme von ${USER}</h1>
+
+<p align="center">Kostenlos, mit Quellcode, für Windows und Linux<br>
+<i>Free software with source code for Windows and Linux</i></p>
+
+<p align="center">
+${badge('Alle Programme', '1f5fd0', `${site}/`)}
+${badge('English', '263a73', `${site}/en/`)}
+${badge('Ko-fi', 'FF5E5B', `https://ko-fi.com/${USER}`, '&amp;logo=kofi&amp;logoColor=white')}
+</p>
+
+${gallery(apps, '49%')}
+
+<h3 align="center">Erweiterungen, Skripte und Dienste · Add-ons, scripts and services</h3>
+
+${gallery(rest, '32%')}
+`;
+}
+
 async function main() {
   const token = process.env.GITHUB_TOKEN;
   if (!token) throw new Error('GITHUB_TOKEN fehlt');
@@ -199,7 +237,7 @@ async function main() {
   await mkdir('dist/img', { recursive: true });
   await mkdir('dist/en');
   const tools = await Promise.all(repos.map(async r => {
-    const { name, logo, shot } = fromReadme(r.name, r.readme?.text);
+    const { name, logo, shot } = fromReadme(r.name, await readme(r.name, token));
     return {
       name, url: r.url, parent: r.parent, repo: r.name, text: r.description,
       version: r.latestRelease.tagName.replace(/^v/, ''), date: r.latestRelease.publishedAt,
@@ -209,6 +247,7 @@ async function main() {
   }));
   tools.sort((a, b) => b.date.localeCompare(a.date)); // zuletzt aktualisiert zuerst
   const isApp = t => t.files.windows || t.files.linux.length;
+  await writeFile('dist/profil.md', profile(tools.filter(isApp), tools.filter(t => !isApp(t))));
   for (const [lang, file] of [['de', 'dist/index.html'], ['en', 'dist/en/index.html']])
     await writeFile(file, page(tools.filter(isApp), tools.filter(t => !isApp(t)), lang));
   console.log(`${tools.length} Programme: ${tools.map(t => t.name).join(', ')}`);

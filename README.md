@@ -37,6 +37,10 @@ Oben in [build.mjs](build.mjs):
 - `HIDE`: Projekt nicht anzeigen.
 - `EXTRA`: Fork trotzdem anzeigen.
 
+## Profilseite
+
+Der Text auf der [Profilseite](https://github.com/DcBexter) entsteht hier mit (`profile` in [build.mjs](build.mjs)). Das Repo [DcBexter/DcBexter](https://github.com/DcBexter/DcBexter) holt ihn jeden Morgen ab.
+
 ## Seite aktualisieren
 
 Die Seite wird jeden Morgen und nach jedem Push neu gebaut. Sofort geht es unter **Actions → Seite erzeugen → Run workflow** oder mit:
