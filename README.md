@@ -4,6 +4,8 @@
 
 ## Checkliste für neue Projekte
 
+Am einfachsten startet ein Projekt aus der [Vorlage](https://github.com/DcBexter/vorlage): Sie bringt README, Banner-Platzhalter, Installer und Build-Pipeline mit und erfüllt die technischen Punkte schon.
+
 Damit ein Projekt auf der Seite erscheint:
 
 - [ ] Das Repo ist öffentlich, kein Fork und nicht archiviert.
@@ -12,7 +14,7 @@ Damit ein Projekt auf der Seite erscheint:
 Damit es gut aussieht:
 
 - [ ] **Beschreibung** im Feld „About“: ein Satz, was das Programm tut, ohne Punkt am Ende.
-- [ ] **`README.md`** im Hauptordner, aufgebaut wie die Vorlage unten.
+- [ ] **`README.md`** im Hauptordner, aufgebaut wie in der Vorlage ([deutsch](https://github.com/DcBexter/vorlage/blob/main/README.md), [englisch](https://github.com/DcBexter/vorlage/blob/main/README.en.md)).
 - [ ] **Banner**, 1200 × 400 Pixel, mit „logo“ im Dateinamen, zum Beispiel `packaging/logo.png`. Ohne Banner erscheint der Name als Schriftzug.
 - [ ] **Bildschirmfoto**, zum Beispiel `packaging/bildschirm.png`. Es zählt das erste Bild der README, das im Repo liegt und kein Banner ist.
 - [ ] **Release-Dateien** mit diesen Namen, damit die Download-Knöpfe stimmen:
@@ -24,17 +26,6 @@ Damit es gut aussieht:
 | Sonstiges | erste übrige Datei | `mein-addon.zip` |
 
 Prüfsummen, Lizenztexte (`.txt`, `.json`, `.sha256`, `.sig`, `.asc`) und Dateien mit `-cli` im Namen werden übersprungen.
-
-### Vorlage für die README
-
-```html
-<h1 align="center"><img src="packaging/logo.png" alt="Mein Tool" width="800"></h1>
-
-<p align="center"><b>Ein Satz, was das Programm tut</b><br>
-Für Windows und Linux, kostenlos und ohne Anmeldung</p>
-
-<p align="center"><img src="packaging/bildschirm.png" alt="Was auf dem Bild zu sehen ist" width="800"></p>
-```
 
 Der Text in `alt` beim Banner ist der Name, der auf der Seite steht.
 
