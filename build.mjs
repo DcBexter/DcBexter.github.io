@@ -1,5 +1,5 @@
 // Erzeugt dist/index.html (deutsch) und dist/en/index.html (englisch) aus den öffentlichen Repos. Aufruf: GITHUB_TOKEN=… node build.mjs
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -143,16 +143,17 @@ const page = (apps, rest, lang, L = LANG[lang]) => `<!DOCTYPE html>
 <meta name="description" content="${L.about}: ${esc([...apps, ...rest].map(t => t.name).join(', '))}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23131a2e' d='M0 0h8v8H0z'/%3E%3Cpath fill='%238ab8ff' d='M1 1h3v3H1zM5 5h2v2H5z'/%3E%3Cpath fill='%2334d399' d='M5 1h2v3H5zM1 5h3v2H1z'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:dark;--bg:#0a0f1e;--ink:#fff;--soft:#c5cee4;--line:#4a5a88;--band:#263a73;--button:#8fc0ff;--on-button:#0a0f1e}
+:root{color-scheme:dark;--bg:#0a0f1e;--ink:#fff;--soft:#c5cee4;--line:#4a5a88;--button:#8fc0ff;--on-button:#0a0f1e}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
 header,main,footer{padding-inline:max(5vw,16px)}
 header>div,main>*,footer>*{max-width:1240px;margin-inline:auto}
-header{background:var(--band);padding-block:16px 150px}
+header{padding-block:16px 150px;background:linear-gradient(90deg,var(--bg) 0,#0a0f1ed9 42%,#0a0f1e00 62%),linear-gradient(0deg,var(--bg),#0a0f1e00 40%),url(/img/kopf.webp) right 48%/cover}
 nav{text-align:right;margin-bottom:clamp(8px,3vw,36px)}
 nav a{display:inline-block;padding:10px 0}
 h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.02em;margin-block:0 14px;text-wrap:balance}
-header p{margin-block:0;font-size:19px;max-width:66ch;text-wrap:pretty}
+header p{margin-block:0;font-size:19px;max-width:min(66ch,50%);text-wrap:pretty}
+@media(max-width:1000px){header{background:linear-gradient(0deg,var(--bg),#0a0f1e00 45%) 0 0/100% 260px no-repeat,linear-gradient(90deg,var(--bg) calc(100% - 462px),#0a0f1e00 calc(100% - 300px)) 0 0/100% 260px no-repeat,url(/img/kopf.webp) right 0/auto 260px no-repeat}nav{margin-bottom:200px}header p{max-width:66ch}}
 main{margin-top:-104px}
 section+section{margin-top:72px}
 h2{font-size:26px;line-height:1.2;margin:0 0 20px}
@@ -236,6 +237,7 @@ async function main() {
   await rm('dist', { recursive: true, force: true });
   await mkdir('dist/img', { recursive: true });
   await mkdir('dist/en');
+  await copyFile('kopf.webp', 'dist/img/kopf.webp');
   const tools = await Promise.all(repos.map(async r => {
     const { name, logo, shot } = fromReadme(r.name, await readme(r.name, token));
     return {
