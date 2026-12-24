@@ -9,6 +9,7 @@ test('nur eigene, aktive Repos mit Release', () => {
   assert.equal(wanted(repo), true);
   assert.equal(wanted({ ...repo, latestRelease: null }), false);
   assert.equal(wanted({ ...repo, isArchived: true }), false);
+  assert.equal(wanted({ ...repo, name: 'egui-look' }), false);
   assert.equal(wanted({ ...repo, isFork: true }), false);
   assert.equal(wanted({ ...repo, isFork: true, name: 'conv2x265-ps' }), true);
 });

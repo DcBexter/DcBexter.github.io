@@ -8,7 +8,7 @@ const USER = 'DcBexter';
 // Forks bleiben draußen, außer diesen:
 const EXTRA = ['conv2x265-ps'];
 // Repos, die trotz Release nicht auf die Seite sollen:
-const HIDE = [];
+const HIDE = ['egui-look'];
 // Übersetzungen. Fehlt ein Repo oder eine Sprache, gilt die Beschreibung auf GitHub.
 const TEXT = {
   'platzwart': { en: 'Shows which files and folders take up the most space' },
@@ -115,7 +115,7 @@ function card(t, lang) {
   const { windows, linux, other } = t.files;
   const name = esc(t.name);
   return `<article>
-  ${t.logo ? `<img class="banner" src="${L.root}${esc(t.logo.path)}" alt="" width="1200" height="400">` : `<div class="banner" aria-hidden="true">${name}</div>`}
+  <a class="pic" href="${esc(t.url)}" tabindex="-1" aria-hidden="true">${t.logo ? `<img class="banner" src="${L.root}${esc(t.logo.path)}" alt="" width="1200" height="400">` : `<span class="banner">${name}</span>`}</a>
   <h3>${name}</h3>
   <p>${esc(TEXT[t.repo]?.[lang] ?? t.text)}</p>
   <p class="meta">${L.version(esc(t.version), date(t.date, L))}${t.parent ? `<br>${L.fork} ${link(t.parent.url, esc(t.parent.nameWithOwner))}` : ''}</p>
@@ -160,7 +160,9 @@ h2{font-size:26px;line-height:1.2;margin:0 0 20px}
 .grid{display:grid;gap:44px 32px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));align-items:start}
 .rest .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 .banner{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:contain;background:#0f172a;border-radius:14px;box-shadow:0 0 0 1px var(--line)}
-div.banner{display:grid;place-items:center;background:#131a2e;color:#fff;font-size:clamp(20px,2.2vw,28px);font-weight:700;padding:16px;text-align:center}
+span.banner{display:grid;place-items:center;background:#131a2e;color:#fff;font-size:clamp(20px,2.2vw,28px);font-weight:700;padding:16px;text-align:center}
+.pic{display:block;text-decoration:none}
+.pic:hover .banner{box-shadow:0 0 0 2px var(--button)}
 h3{font-size:22px;line-height:1.25;margin:18px 0 4px}
 article p{margin:0 0 8px;max-width:60ch}
 .meta{color:var(--soft);font-size:15px}
