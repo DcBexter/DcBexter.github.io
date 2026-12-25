@@ -80,21 +80,31 @@ export function fromReadme(repo, md = '') {
   return { name, texts, logo: images.find(isLogo), shot: images.find(i => !isLogo(i)) };
 }
 
-async function get(url, options) {
-  const res = await fetch(url, { ...options, signal: AbortSignal.timeout(30_000) });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res;
+/** Lädt eine Adresse. Bei Netzfehlern, 429 und 5xx bis zu vier Versuche mit wachsender Pause. */
+export async function get(url, options, pause = 2000) {
+  for (let left = 3; ; left--, pause *= 2) {
+    try {
+      const res = await fetch(url, { ...options, signal: AbortSignal.timeout(30_000) });
+      if (res.ok) return res;
+      throw Object.assign(new Error(`${res.status} ${url}`), { status: res.status });
+    } catch (e) {
+      if (!left || (e.status && e.status !== 429 && e.status < 500)) throw e;
+      console.warn(`Neuer Versuch in ${pause / 1000} s: ${e.message}`);
+      await new Promise(done => setTimeout(done, pause));
+    }
+  }
 }
 
 /** GitHub findet die README auch als README.MD oder in einem Unterordner. */
 async function readme(repo, token) {
-  const res = await fetch(`https://api.github.com/repos/${USER}/${repo}/readme`, {
-    headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github.raw', 'user-agent': 'portfolio-build' },
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (res.status === 404) return '';
-  if (!res.ok) throw new Error(`${res.status} README von ${repo}`);
-  return res.text();
+  try {
+    return await (await get(`https://api.github.com/repos/${USER}/${repo}/readme`, {
+      headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github.raw', 'user-agent': 'portfolio-build' },
+    })).text();
+  } catch (e) {
+    if (e.status === 404) return '';
+    throw e;
+  }
 }
 
 async function save(image, file) {
@@ -104,7 +114,8 @@ async function save(image, file) {
     await writeFile(`dist/${path}`, Buffer.from(await (await get(image.src)).arrayBuffer()));
     return { path, alt: image.alt };
   } catch (e) {
-    console.warn(`Bild fehlt: ${e.message}`); // die Karte erscheint dann mit Schriftzug statt Bild
+    if (e.status !== 404) throw e; // GitHub gestört: Lauf bricht ab, die bisherige Seite bleibt online
+    console.log(`::warning::Bild fehlt: ${e.message}`); // die Karte erscheint dann mit Schriftzug statt Bild
   }
 }
 
