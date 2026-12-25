@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { downloads, esc, fromReadme, profile, wanted } from './build.mjs';
+import { downloads, esc, fromReadme, get, profile, wanted } from './build.mjs';
 
 const files = (...names) => downloads(names.map(name => ({ name })));
 
@@ -36,6 +36,23 @@ test('README: Name, Banner und Bild, aber keine Badges', () => {
 test('README: Übersetzung aus dem Kommentar', () => {
   assert.deepEqual(fromReadme('t', '<!-- en: Sorts photos -->\n# T\n<!-- anderes: x -->').texts, { en: 'Sorts photos' });
   assert.deepEqual(fromReadme('t').texts, {});
+});
+
+test('Störung: neuer Versuch, bei 404 sofort Schluss', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const answers = (...list) => t.mock.method(globalThis, 'fetch', async () => {
+    const status = list.length > 1 ? list.shift() : list[0];
+    if (!status) throw new TypeError('fetch failed');
+    return new Response('', { status });
+  }).mock;
+  answers(503, 0, 429, 200);
+  assert.equal((await get('https://x/', {}, 1)).status, 200);
+  let calls = answers(404);
+  await assert.rejects(get('https://x/', {}, 1), { status: 404 });
+  assert.equal(calls.callCount(), 1);
+  calls = answers(503);
+  await assert.rejects(get('https://x/', {}, 1), { status: 503 });
+  assert.equal(calls.callCount(), 4);
 });
 
 test('HTML wird maskiert', () => assert.equal(esc('<a "b">'), '&#60;a &#34;b&#34;&#62;'));
