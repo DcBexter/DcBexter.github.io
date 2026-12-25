@@ -37,6 +37,7 @@ Oben in [build.mjs](build.mjs):
 - `TEXT`: Übersetzung für Repos, in deren README sie nicht steht. Fehlt beides, erscheint auf beiden Seiten die Beschreibung von GitHub, und der Lauf zeigt eine Warnung.
 - `HIDE`: Projekt nicht anzeigen.
 - `EXTRA`: Fork trotzdem anzeigen.
+- `ADDON`: Mod oder Erweiterung. Steht unten statt bei den Desktop-Programmen, auch wenn es eine Windows- oder Linux-Datei gibt.
 
 ## Profilseite
 

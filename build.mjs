@@ -9,6 +9,8 @@ const USER = 'DcBexter';
 const EXTRA = ['conv2x265-ps'];
 // Repos, die trotz Release nicht auf die Seite sollen:
 const HIDE = ['egui-look'];
+// Mods und Erweiterungen, die trotz Windows- oder Linux-Datei nicht zu den Desktop-Programmen gehören:
+const ADDON = ['subspace-toolkit'];
 // Übersetzungen für Repos ohne <!-- en: … --> oder <!-- de: … --> in der README. Fehlt beides, gilt die Beschreibung auf GitHub.
 const TEXT = {
   'platzwart': { en: 'Shows which files and folders take up the most space' },
@@ -63,6 +65,9 @@ export function downloads(assets) {
     .filter(([, a]) => a);
   return { windows, linux, other: windows || linux.length ? undefined : files[0] };
 }
+
+/** Desktop-Programm ist, was eine Windows- oder Linux-Datei hat. Alles andere steht unten bei den Erweiterungen. */
+export const isApp = t => !ADDON.includes(t.repo) && !!(t.files.windows || t.files.linux.length);
 
 /** Liest Name, Übersetzung, Banner und Bildschirmfoto aus der README. */
 export function fromReadme(repo, md = '') {
@@ -258,14 +263,13 @@ async function main() {
     const texts = { ...TEXT[r.name], ...own };
     if (!texts.de && !texts.en) console.log(`::warning::${r.name}: Übersetzung fehlt, siehe Checkliste in der README`);
     return {
-      name, url: r.url, parent: r.parent, text: r.description, texts,
+      repo: r.name, name, url: r.url, parent: r.parent, text: r.description, texts,
       version: r.latestRelease.tagName.replace(/^v/, ''), date: r.latestRelease.publishedAt,
       files: downloads(r.latestRelease.releaseAssets.nodes),
       logo: await save(logo, `${r.name}-logo`), shot: await save(shot, `${r.name}-bild`),
     };
   }));
   tools.sort((a, b) => b.date.localeCompare(a.date)); // zuletzt aktualisiert zuerst
-  const isApp = t => t.files.windows || t.files.linux.length;
   await writeFile('dist/profil.md', profile(tools.filter(isApp), tools.filter(t => !isApp(t))));
   for (const [lang, file] of [['de', 'dist/index.html'], ['en', 'dist/en/index.html']])
     await writeFile(file, page(tools.filter(isApp), tools.filter(t => !isApp(t)), lang));

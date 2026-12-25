@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { downloads, esc, fromReadme, get, profile, wanted } from './build.mjs';
+import { downloads, esc, fromReadme, get, isApp, profile, wanted } from './build.mjs';
 
 const files = (...names) => downloads(names.map(name => ({ name })));
 
@@ -22,6 +22,13 @@ test('Setup geht vor portabler Datei, Kommandozeile und Prüfsummen zählen nich
   assert.equal(files('Tool-windows-x64.zip').windows.name, 'Tool-windows-x64.zip');
   assert.equal(files('500miles.zip', '500miles.zip.sha256').other.name, '500miles.zip');
   assert.equal(files().other, undefined);
+});
+
+test('Desktop-Programm nur mit Windows- oder Linux-Datei, Mods nie', () => {
+  assert.equal(isApp({ repo: 'x', files: files('x-Setup.exe') }), true);
+  assert.equal(isApp({ repo: 'x', files: files('x.deb') }), true);
+  assert.equal(isApp({ repo: 'x', files: files('x.zip') }), false);
+  assert.equal(isApp({ repo: 'subspace-toolkit', files: files('Subspace-Toolkit-Setup.exe') }), false);
 });
 
 test('README: Name, Banner und Bild, aber keine Badges', () => {
