@@ -153,7 +153,7 @@ const page = (apps, rest, lang, L = LANG[lang]) => `<!DOCTYPE html>
 <link rel="alternate" hreflang="de" href="https://${USER.toLowerCase()}.github.io/">
 <link rel="alternate" hreflang="en" href="https://${USER.toLowerCase()}.github.io/en/">
 <meta name="description" content="${L.about}: ${esc([...apps, ...rest].map(t => t.name).join(', '))}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23131a2e' d='M0 0h8v8H0z'/%3E%3Cpath fill='%238ab8ff' d='M1 1h3v3H1zM5 5h2v2H5z'/%3E%3Cpath fill='%2334d399' d='M5 1h2v3H5zM1 5h3v2H1z'/%3E%3C/svg%3E">
+<link rel="icon" href="/img/favicon.png">
 <style>
 :root{color-scheme:dark;--bg:#0a0f1e;--ink:#fff;--soft:#c5cee4;--line:#4a5a88;--button:#8fc0ff;--on-button:#0a0f1e}
 *{box-sizing:border-box;min-width:0}
@@ -252,6 +252,7 @@ async function main() {
   await mkdir('dist/img', { recursive: true });
   await mkdir('dist/en');
   await copyFile('kopf.webp', 'dist/img/kopf.webp');
+  await copyFile('favicon.png', 'dist/img/favicon.png');
   const tools = await Promise.all(repos.map(async r => {
     const { name, texts: own, logo, shot } = fromReadme(r.name, await readme(r.name, token));
     const texts = { ...TEXT[r.name], ...own };
